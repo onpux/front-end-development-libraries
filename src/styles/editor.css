@@ -1,0 +1,55 @@
+.editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg-editor);
+  border-right: 1px solid var(--border-color);
+  min-width: 0;
+}
+
+.editor__body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---- Gutter (line numbers) ---- */
+.editor__gutter {
+  flex-shrink: 0;
+  width: var(--editor-gutter-width);
+  padding: var(--space-sm) 0;
+  background: var(--bg-gutter);
+  border-right: 1px solid var(--border-color);
+  overflow: hidden;
+  text-align: right;
+  user-select: none;
+}
+
+.editor__gutter-line {
+  padding: 0 var(--space-sm) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--editor-font-size);
+  line-height: var(--editor-line-height);
+  color: var(--text-tertiary);
+}
+
+/* ---- Textarea ---- */
+.editor__textarea {
+  flex: 1;
+  padding: var(--space-sm) var(--space-md);
+  font-family: var(--font-mono);
+  font-size: var(--editor-font-size);
+  line-height: var(--editor-line-height);
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  tab-size: 2;
+  overflow-y: auto;
+}
+
+.editor__textarea::placeholder {
+  color: var(--text-tertiary);
+}
