@@ -28,6 +28,34 @@
   line-height: 1.7;
 }
 
+.preview__security {
+  flex-shrink: 0;
+  padding: var(--space-xs) var(--space-md);
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  font-size: 0.875rem;
+}
+
+.preview__security summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.preview__security summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.preview__security ul {
+  margin: var(--space-xs) 0 0;
+  padding-left: 1.5rem;
+}
+
+.preview__security p {
+  margin: var(--space-xs) 0 0;
+}
+
 /* ---- Markdown rendered styles ---- */
 
 .preview__content h1,
