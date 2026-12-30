@@ -28,6 +28,65 @@ describe('sanitizeMarkdown', () => {
     expect(result.removed).toContain('Removed unsafe src from <img>');
   });
 
+  it('blocks vbscript and data:text/html URLs', () => {
+    const result = sanitizeMarkdown(
+      '[vbscript](vbscript:alert(1))\n\n[data](data:text/html,<script>alert(1)</script>)',
+    );
+
+    const parsed = new DOMParser().parseFromString(result.html, 'text/html');
+    expect([...parsed.querySelectorAll('a')].every(link => !link.hasAttribute('href'))).toBe(true);
+    expect(result.html).not.toMatch(/(?:vbscript|data):/i);
+  });
+
+  it('removes MathML and mutation-XSS markup', () => {
+    const result = sanitizeMarkdown(
+      '<math><mi>x</mi></math>\n\n' +
+        '<math><mtext><table><mglyph><style><!--</style>' +
+        '<img title="--><img src=x onerror=alert(1)>"></mglyph></table></mtext></math>',
+    );
+    const parsed = new DOMParser().parseFromString(result.html, 'text/html');
+
+    expect(parsed.querySelector('math, mi, mtext, mglyph, style, img')).toBeNull();
+    expect([...parsed.querySelectorAll('*')].some(element =>
+      [...element.attributes].some(attribute => /^on/i.test(attribute.name)),
+    )).toBe(false);
+  });
+
+  it('removes DOM-clobbering id and name attributes', () => {
+    const result = sanitizeMarkdown(
+      '<a id="location" name="cookie" href="/safe">safe</a>',
+    );
+    const parsed = new DOMParser().parseFromString(result.html, 'text/html');
+    const link = parsed.querySelector('a');
+
+    expect(link.getAttribute('href')).toBe('/safe');
+    expect(link.hasAttribute('id')).toBe(false);
+    expect(link.hasAttribute('name')).toBe(false);
+  });
+
+  it('preserves mailto, fragment, and relative links', () => {
+    const result = sanitizeMarkdown(
+      '[mail](mailto:user@example.test)\n\n[fragment](#/route)\n\n[relative](/route)',
+    );
+    const parsed = new DOMParser().parseFromString(result.html, 'text/html');
+
+    expect([...parsed.querySelectorAll('a')].map(link => link.getAttribute('href'))).toEqual([
+      'mailto:user@example.test',
+      '#/route',
+      '/route',
+    ]);
+  });
+
+  it('treats protocol-relative URLs as external links', () => {
+    const result = sanitizeMarkdown('[external](//evil.example/path)');
+    const parsed = new DOMParser().parseFromString(result.html, 'text/html');
+    const link = parsed.querySelector('a');
+
+    expect(link.getAttribute('href')).toBe('//evil.example/path');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
   it('removes SVG content and event handlers', () => {
     const result = sanitizeMarkdown('<svg onload="alert(1)"><circle /></svg>');
 

@@ -83,6 +83,10 @@ other non-HTTP schemes) are rejected; external links open in a new tab with
 `rel="noopener noreferrer"`. The keyboard-operable Security inspector reports
 the unsafe elements and attributes removed during sanitization.
 
+Sanitizer regression tests cover script/event removal, unsafe URL schemes,
+SVG/MathML and mutation-XSS markup, DOM-clobbering attributes, allowed
+`mailto:`/fragment/relative URLs, and protocol-relative external links.
+
 This is a client-side educational tool, not a hosted Markdown publishing
 service. Sanitization protects this preview from hostile Markdown, but does
 not make arbitrary third-party dependencies or the hosting origin trustworthy.
