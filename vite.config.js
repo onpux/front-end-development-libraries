@@ -10,7 +10,7 @@ const productionCsp = {
       "object-src 'none'",
       "script-src 'self'",
       "style-src 'self'",
-      "img-src 'self' https:",
+      "img-src 'self'",
       "font-src 'self'",
       "connect-src 'self'",
       "form-action 'self'",

@@ -90,18 +90,20 @@ SVG/MathML and mutation-XSS markup, DOM-clobbering attributes, allowed
 This is a client-side educational tool, not a hosted Markdown publishing
 service. Sanitization protects this preview from hostile Markdown, but does
 not make arbitrary third-party dependencies or the hosting origin trustworthy.
-The editor stores text in local storage. Do not paste secrets or assume that
-rendered remote images are private.
+The editor stores text in local storage. The default sample image is local;
+user-authored Markdown can still include remote images, so do not paste secrets
+or assume that image URLs are private.
 
 The production build adds a meta Content Security Policy that permits bundled
-same-origin scripts and styles, HTTPS images, and same-origin connections while
-blocking objects and foreign form submissions. The development server does not
-receive this policy so Vite HMR continues to work. A meta policy cannot enforce
+same-origin scripts, styles, and images, plus same-origin connections, while
+blocking objects and foreign form submissions. The default sample image is
+bundled locally; no CDN image is needed. The development server does not receive
+this policy so Vite HMR continues to work. A meta policy cannot enforce
 `frame-ancestors`; that directive requires a response header from a host that
 supports it.
 
 Application dependencies are bundled locally; there are no third-party runtime
-scripts loaded from a CDN. The sample Markdown references an HTTPS image, so
+scripts loaded from a CDN. The sample Markdown references a bundled image, so
 script SRI is not applicable to that resource.
 
 DOMPurify is used instead of relying on `marked` to sanitize raw HTML. The
@@ -123,3 +125,7 @@ npm test
 npm run build
 npm audit --audit-level=high
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
