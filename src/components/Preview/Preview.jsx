@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { marked } from 'marked';
+import { sanitizeMarkdown } from '../../utils/sanitizeMarkdown.js';
 import '../../styles/preview.css';
 
 /**
@@ -12,11 +12,15 @@ import '../../styles/preview.css';
  * @param {string} props.source  Raw markdown text
  */
 export default function Preview({ source }) {
-  const html = useMemo(() => {
+  const rendered = useMemo(() => {
     try {
-      return marked.parse(source, { breaks: true, gfm: true });
-    } catch {
-      return '<p style="color: var(--error)">Failed to render markdown.</p>';
+      return sanitizeMarkdown(source);
+    } catch (error) {
+      console.error('Unable to render the Markdown preview.', error);
+      return {
+        html: '<p>Failed to render markdown.</p>',
+        removed: [],
+      };
     }
   }, [source]);
 
@@ -27,8 +31,22 @@ export default function Preview({ source }) {
       <div
         id="preview"
         className="preview__content"
-        dangerouslySetInnerHTML={{ __html: html }}
+        dangerouslySetInnerHTML={{ __html: rendered.html }}
       />
+      <details className="preview__security">
+        <summary>
+          Security inspector: {rendered.removed.length} unsafe items removed
+        </summary>
+        {rendered.removed.length > 0 ? (
+          <ul>
+            {rendered.removed.map((item, index) => (
+              <li key={`${item}-${index}`}>{item}</li>
+            ))}
+          </ul>
+        ) : (
+          <p>No unsafe markup was removed.</p>
+        )}
+      </details>
     </section>
   );
 }
